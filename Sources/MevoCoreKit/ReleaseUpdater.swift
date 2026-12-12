@@ -153,9 +153,18 @@ public struct GitHubRelease: Sendable, Codable, Equatable {
         SemanticVersion(parsing: tagName)
     }
 
+    public var appDmgAsset: GitHubReleaseAsset? {
+        assets.first { $0.name.localizedCaseInsensitiveContains("MevoCoreControl") && $0.name.lowercased().hasSuffix(".dmg") }
+            ?? assets.first { $0.name.lowercased().hasSuffix(".dmg") }
+    }
+
     public var appZipAsset: GitHubReleaseAsset? {
         assets.first { $0.name.localizedCaseInsensitiveContains("MevoCoreControl") && $0.name.lowercased().hasSuffix(".zip") }
             ?? assets.first { $0.name.lowercased().hasSuffix(".zip") }
+    }
+
+    public var installableAppAsset: GitHubReleaseAsset? {
+        appZipAsset ?? appDmgAsset
     }
 
     public var cliArchiveAsset: GitHubReleaseAsset? {
@@ -185,7 +194,7 @@ public enum UpdateError: Error, LocalizedError, Sendable {
         switch self {
         case .httpError(let code): "GitHub Releases check failed (HTTP \(code))."
         case .invalidReleaseVersion(let tag): "Could not parse release version tag '\(tag)'."
-        case .missingAppAsset: "Release does not contain a MevoCoreControl macOS .zip archive."
+        case .missingAppAsset: "Release does not contain a MevoCoreControl macOS .dmg or .zip installer."
         case .extractionFailed(let msg): "Failed to unpack update archive: \(msg)"
         case .verificationFailed(let msg): "Downloaded app bundle failed verification: \(msg)"
         }
@@ -229,20 +238,20 @@ public struct ReleaseUpdater: Sendable {
         return .upToDate(current: currentVersion, latest: latest)
     }
 
-    /// Downloads the release `.zip`, extracts and verifies `MevoCoreControl.app`, and either
+    /// Downloads the release `.zip` or `.dmg`, extracts and verifies `MevoCoreControl.app`, and either
     /// replaces the currently running writable `.app` bundle (spawning a clean relauncher)
     /// or returns the extracted `.app` URL in staging for manual installation.
     public func downloadAndInstallAppUpdate(
         release: GitHubRelease,
         currentBundleURL: URL = Bundle.main.bundleURL
     ) async throws -> UpdateInstallOutcome {
-        guard let asset = release.appZipAsset else {
+        guard let asset = release.installableAppAsset else {
             throw UpdateError.missingAppAsset
         }
 
         var request = URLRequest(url: asset.browserDownloadURL)
         request.setValue("MevoCore/\(AppVersionInfo.currentVersionString)", forHTTPHeaderField: "User-Agent")
-        let (tempZipURL, response) = try await URLSession.shared.download(for: request)
+        let (tempDownloadURL, response) = try await URLSession.shared.download(for: request)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw UpdateError.httpError(statusCode: http.statusCode)
         }
@@ -251,13 +260,27 @@ public struct ReleaseUpdater: Sendable {
             .appendingPathComponent("MevoCoreUpdate-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: stagingRoot, withIntermediateDirectories: true)
 
-        let stagedZip = stagingRoot.appendingPathComponent(asset.name)
-        try FileManager.default.moveItem(at: tempZipURL, to: stagedZip)
+        let stagedFile = stagingRoot.appendingPathComponent(asset.name)
+        try FileManager.default.moveItem(at: tempDownloadURL, to: stagedFile)
 
         let extractDir = stagingRoot.appendingPathComponent("extracted", isDirectory: true)
         try FileManager.default.createDirectory(at: extractDir, withIntermediateDirectories: true)
 
-        try runTool("/usr/bin/ditto", arguments: ["-xk", stagedZip.path, extractDir.path])
+        if asset.name.lowercased().hasSuffix(".dmg") {
+            let mountPoint = stagingRoot.appendingPathComponent("mnt", isDirectory: true)
+            try FileManager.default.createDirectory(at: mountPoint, withIntermediateDirectories: true)
+            try runTool("/usr/bin/hdiutil", arguments: ["attach", stagedFile.path, "-nobrowse", "-readonly", "-mountpoint", mountPoint.path])
+            defer {
+                _ = try? runTool("/usr/bin/hdiutil", arguments: ["detach", mountPoint.path, "-force"])
+            }
+            guard let mountedApp = findAppBundle(in: mountPoint) else {
+                throw UpdateError.extractionFailed("MevoCoreControl.app was not found inside \(asset.name).")
+            }
+            let copiedApp = extractDir.appendingPathComponent(mountedApp.lastPathComponent)
+            try runTool("/usr/bin/ditto", arguments: [mountedApp.path, copiedApp.path])
+        } else {
+            try runTool("/usr/bin/ditto", arguments: ["-xk", stagedFile.path, extractDir.path])
+        }
 
         guard let extractedApp = findAppBundle(in: extractDir) else {
             throw UpdateError.extractionFailed("MevoCoreControl.app was not found inside \(asset.name).")

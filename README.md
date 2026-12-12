@@ -63,7 +63,7 @@ mevoctl watch                                         # Live terminal telemetry 
 
 - **In-App Updater:** `MevoCoreControl.app` checks [GitHub Releases](https://github.com/pyjamacafe/MevoCore/releases) on launch (configurable in `⌘,` Settings) and via **Check for Updates…**, then downloads, verifies (`codesign --verify`), replaces, and relaunches the app automatically.
 - **CLI Update Check:** Run `mevoctl update` (or `mevoctl --json update`).
-- **Publishing a New Release (Tag-Based):** Pushing any `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) on `macos-26` to test, build, sign, package (`MevoCoreControl-<version>-macos.zip`, `mevoctl-<version>-macos.tar.gz`, `SHA256SUMS.txt`), and publish a GitHub Release automatically:
+- **Publishing a New Release (Tag-Based):** Pushing or updating any `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) on `macos-26` to test, build, sign, package an installable drag-to-Applications **`.dmg`** (`MevoCoreControl-<version>-macos.dmg`), `.zip`, `mevoctl-<version>-macos.tar.gz`, and `SHA256SUMS.txt`, and publish/update the GitHub Release automatically:
 
 ```bash
 # Bump version, run tests, commit, tag, and push to trigger GitHub Release

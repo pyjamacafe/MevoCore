@@ -97,15 +97,19 @@ codesign --force --deep --sign - "$APP_DIR"
 codesign --verify --deep --strict "$APP_DIR"
 
 if [[ "$PACKAGE_ARCHIVES" -eq 1 ]]; then
+  APP_DMG="$DIST_DIR/MevoCoreControl-${VERSION}-macos.dmg"
   APP_ZIP="$DIST_DIR/MevoCoreControl-${VERSION}-macos.zip"
   CLI_TGZ="$DIST_DIR/mevoctl-${VERSION}-macos.tar.gz"
   SUMS_FILE="$DIST_DIR/SHA256SUMS.txt"
 
-  rm -f "$APP_ZIP" "$CLI_TGZ" "$SUMS_FILE"
-  echo "Packaging release archives..."
+  rm -f "$APP_DMG" "$APP_ZIP" "$CLI_TGZ" "$SUMS_FILE"
+  echo "Packaging release installer (.dmg) and archives..."
+  chmod +x "$ROOT_DIR/scripts/create-dmg.sh"
+  "$ROOT_DIR/scripts/create-dmg.sh" "$APP_DIR" "$APP_DMG" "Mevo Core Control ${VERSION}" "$ICON_PATH"
   /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$APP_ZIP"
   /usr/bin/tar -czf "$CLI_TGZ" -C "$DIST_DIR" mevoctl
-  (cd "$DIST_DIR" && shasum -a 256 "$(basename "$APP_ZIP")" "$(basename "$CLI_TGZ")" > "$SUMS_FILE")
+  (cd "$DIST_DIR" && shasum -a 256 "$(basename "$APP_DMG")" "$(basename "$APP_ZIP")" "$(basename "$CLI_TGZ")" > "$SUMS_FILE")
+  echo "  DMG:  $APP_DMG"
   echo "  Zip:  $APP_ZIP"
   echo "  CLI:  $CLI_TGZ"
   echo "  Sums: $SUMS_FILE"

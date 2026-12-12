@@ -910,7 +910,7 @@ struct MevoCLI {
             case .upToDate(let cur, let lat):
                 try printJSON(UpdateJSON(status: "up_to_date", currentVersion: cur.description, latestVersion: lat.description, releaseURL: AppVersionInfo.releasesPageURL.absoluteString, downloadURL: nil))
             case .updateAvailable(let cur, let lat, let rel):
-                try printJSON(UpdateJSON(status: "update_available", currentVersion: cur.description, latestVersion: lat.description, releaseURL: rel.htmlURL.absoluteString, downloadURL: rel.cliArchiveAsset?.browserDownloadURL.absoluteString ?? rel.appZipAsset?.browserDownloadURL.absoluteString))
+                try printJSON(UpdateJSON(status: "update_available", currentVersion: cur.description, latestVersion: lat.description, releaseURL: rel.htmlURL.absoluteString, downloadURL: rel.cliArchiveAsset?.browserDownloadURL.absoluteString ?? rel.appDmgAsset?.browserDownloadURL.absoluteString ?? rel.appZipAsset?.browserDownloadURL.absoluteString))
             case .noReleasesPublished:
                 try printJSON(UpdateJSON(status: "no_releases", currentVersion: current.description, latestVersion: nil, releaseURL: AppVersionInfo.releasesPageURL.absoluteString, downloadURL: nil))
             }
@@ -923,6 +923,9 @@ struct MevoCLI {
         case .updateAvailable(let cur, let lat, let rel):
             print("Update available: v\(lat) (current: v\(cur))")
             print("Release page: \(rel.htmlURL.absoluteString)")
+            if let dmg = rel.appDmgAsset {
+                print("macOS DMG:    \(dmg.browserDownloadURL.absoluteString)")
+            }
             if let cli = rel.cliArchiveAsset {
                 print("CLI archive:  \(cli.browserDownloadURL.absoluteString)")
             }

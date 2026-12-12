@@ -85,7 +85,7 @@ struct UpdateSheetView: View {
                         Task { await viewModel.installUpdate(release) }
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(viewModel.isInstallingUpdate || release.appZipAsset == nil)
+                    .disabled(viewModel.isInstallingUpdate || release.installableAppAsset == nil)
                 } else {
                     Button("Check Again") {
                         Task { await viewModel.checkForUpdates(userInitiated: true) }

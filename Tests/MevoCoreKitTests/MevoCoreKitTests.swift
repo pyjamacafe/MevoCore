@@ -231,6 +231,11 @@ struct ReleaseUpdaterTests {
           "published_at": "2026-12-12T04:00:00Z",
           "assets": [
             {
+              "name": "MevoCoreControl-1.5.0-macos.dmg",
+              "browser_download_url": "https://github.com/pyjamacafe/MevoCore/releases/download/v1.5.0/MevoCoreControl-1.5.0-macos.dmg",
+              "size": 2100000
+            },
+            {
               "name": "MevoCoreControl-1.5.0-macos.zip",
               "browser_download_url": "https://github.com/pyjamacafe/MevoCore/releases/download/v1.5.0/MevoCoreControl-1.5.0-macos.zip",
               "size": 1234567
@@ -245,6 +250,7 @@ struct ReleaseUpdaterTests {
         """
         let release = try JSONDecoder().decode(GitHubRelease.self, from: Data(json.utf8))
         #expect(release.semanticVersion == SemanticVersion(major: 1, minor: 5, patch: 0))
+        #expect(release.appDmgAsset?.name == "MevoCoreControl-1.5.0-macos.dmg")
         #expect(release.appZipAsset?.name == "MevoCoreControl-1.5.0-macos.zip")
         #expect(release.cliArchiveAsset?.name == "mevoctl-1.5.0-macos.tar.gz")
     }
