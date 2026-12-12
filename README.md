@@ -17,7 +17,21 @@ A zero-dependency native Swift 6 toolkit for managing all USB-exposed features o
 | **USB Audio (CoreAudio / UAC #9)** | **Input Mute**, **Input Volume / Gain** (`0–100%`), **Live dBFS Level & Peak-Hold Meter** (`48 kHz` 32-bit mono) |
 | **Video & Capture (AVFoundation)** | Live preview (persists resolution & FPS across launches) & PNG/JPEG snapshots across `4K UHD (3840×2160)` up to 30 fps and `1080p / 720p / 480p` up to 60 fps |
 
-## Install (GitHub Releases `.dmg`)
+## Quick Install (Single Command)
+
+Download the latest signed `.dmg` from GitHub Releases, install to `/Applications`, and clear macOS quarantine attributes automatically:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pyjamacafe/MevoCore/main/scripts/install.sh | bash
+```
+
+To also install the `mevoctl` CLI binary into `/usr/local/bin/mevoctl`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pyjamacafe/MevoCore/main/scripts/install.sh | bash -s -- --with-cli
+```
+
+## Manual Install (GitHub Releases `.dmg`)
 
 1. Download **`MevoCoreControl-<version>-macos.dmg`** from [GitHub Releases](https://github.com/pyjamacafe/MevoCore/releases), open it, and drag **MevoCoreControl.app** into **Applications**.
 2. Clear the macOS download quarantine attribute (required for ad-hoc signed builds) before opening:

@@ -69,7 +69,14 @@ jobs:
 
           NOTES_FILE="$(mktemp)"
           cat > "$NOTES_FILE" <<EOF
-          ## Install Mevo Core Control (${TAG})
+          ## Quick Install (Single Command)
+
+          \`\`\`bash
+          curl -fsSL https://raw.githubusercontent.com/pyjamacafe/MevoCore/main/scripts/install.sh | bash
+          \`\`\`
+          *(Append \`-s -- --with-cli\` to also install \`mevoctl\` into \`/usr/local/bin\`.)*
+
+          ## Manual Install (${TAG})
 
           1. Download **\`MevoCoreControl-${VERSION}-macos.dmg\`** below.
           2. Open the \`.dmg\` and drag **MevoCoreControl.app** into **Applications**.
