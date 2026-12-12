@@ -45,7 +45,7 @@ jobs:
 
       - name: Stamp version in source
         run: |
-          sed -i '' 's/public static let fallbackVersion = ".*"/public static let fallbackVersion = "${{ steps.meta.outputs.version }}"/' Sources/MevoCoreKit/ReleaseUpdater.swift
+          /usr/bin/sed -i '' 's/public static let fallbackVersion = ".*"/public static let fallbackVersion = "${{ steps.meta.outputs.version }}"/' Sources/MevoCoreKit/ReleaseUpdater.swift
 
       - name: Run unit tests
         run: swift test

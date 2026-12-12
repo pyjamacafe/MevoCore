@@ -34,7 +34,7 @@ if git rev-parse "$TAG" >/dev/null 2>&1; then
 fi
 
 echo "Stamping version $VERSION in ReleaseUpdater.swift..."
-sed -i '' "s/public static let fallbackVersion = \".*\"/public static let fallbackVersion = \"${VERSION}\"/" Sources/MevoCoreKit/ReleaseUpdater.swift
+/usr/bin/sed -i '' "s/public static let fallbackVersion = \".*\"/public static let fallbackVersion = \"${VERSION}\"/" Sources/MevoCoreKit/ReleaseUpdater.swift
 
 echo "Running swift test..."
 swift test
