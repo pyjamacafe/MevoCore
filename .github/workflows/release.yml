@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v1.4.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-26
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Swift toolchain
+        run: swift --version
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Building release ${TAG} (version ${VERSION})"
+
+      - name: Stamp version in source
+        run: |
+          sed -i '' 's/public static let fallbackVersion = ".*"/public static let fallbackVersion = "${{ steps.meta.outputs.version }}"/' Sources/MevoCoreKit/ReleaseUpdater.swift
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build and package macOS app + CLI
+        run: |
+          chmod +x scripts/build-app.sh scripts/generate-icon.swift
+          ./scripts/build-app.sh --version "${{ steps.meta.outputs.version }}" --package
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "dist/MevoCoreControl-${VERSION}-macos.zip" \
+              "dist/mevoctl-${VERSION}-macos.tar.gz" \
+              "dist/SHA256SUMS.txt" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "dist/MevoCoreControl-${VERSION}-macos.zip" \
+              "dist/mevoctl-${VERSION}-macos.tar.gz" \
+              "dist/SHA256SUMS.txt" \
+              --title "Mevo Core Control ${TAG}" \
+              --generate-notes
+          fi
