@@ -73,9 +73,12 @@ jobs:
 
           1. Download **\`MevoCoreControl-${VERSION}-macos.dmg\`** below.
           2. Open the \`.dmg\` and drag **MevoCoreControl.app** into **Applications**.
-          3. *(Optional CLI)* Download **\`mevoctl-${VERSION}-macos.tar.gz\`**, extract, and place \`mevoctl\` on your \`PATH\` (e.g. \`/usr/local/bin/mevoctl\`).
-
-          > **First launch note:** Because this release is ad-hoc signed, if macOS Gatekeeper warns on first open, right-click **MevoCoreControl.app** → **Open** (or allow it in *System Settings → Privacy & Security*).
+          3. Clear the macOS download quarantine attribute (required for ad-hoc signed builds) before first launch:
+             \`\`\`bash
+             xattr -cr /Applications/MevoCoreControl.app
+             \`\`\`
+          4. On first launch, grant **Camera** and **Microphone** permissions in **System Settings → Privacy & Security** to enable live video preview, snapshots, and the audio level meter (USB UVC/CoreAudio controls also work independently).
+          5. *(Optional CLI)* Download **\`mevoctl-${VERSION}-macos.tar.gz\`**, extract, clear quarantine if needed (\`xattr -c ./mevoctl\`), and move to \`/usr/local/bin/mevoctl\`.
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then

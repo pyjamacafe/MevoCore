@@ -17,7 +17,16 @@ A zero-dependency native Swift 6 toolkit for managing all USB-exposed features o
 | **USB Audio (CoreAudio / UAC #9)** | **Input Mute**, **Input Volume / Gain** (`0–100%`), **Live dBFS Level & Peak-Hold Meter** (`48 kHz` 32-bit mono) |
 | **Video & Capture (AVFoundation)** | Live preview (persists resolution & FPS across launches) & PNG/JPEG snapshots across `4K UHD (3840×2160)` up to 30 fps and `1080p / 720p / 480p` up to 60 fps |
 
-## Build & Run
+## Install (GitHub Releases `.dmg`)
+
+1. Download **`MevoCoreControl-<version>-macos.dmg`** from [GitHub Releases](https://github.com/pyjamacafe/MevoCore/releases), open it, and drag **MevoCoreControl.app** into **Applications**.
+2. Clear the macOS download quarantine attribute (required for ad-hoc signed builds) before opening:
+   ```bash
+   xattr -cr /Applications/MevoCoreControl.app
+   ```
+3. Grant **Camera** and **Microphone** access in **System Settings → Privacy & Security** when prompted to enable live video preview, snapshots, and the audio VU meter (USB UVC and CoreAudio controls work even without preview permissions).
+
+## Build & Run from Source
 
 ```bash
 ./scripts/build-app.sh
